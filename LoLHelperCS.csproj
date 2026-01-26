@@ -20,15 +20,15 @@
 
   <!-- Embed Vue Dist files for SingleFile/AOT fallback -->
   <ItemGroup>
-    <EmbeddedResource Include="frontend\dist\**\*" />
+    <EmbeddedResource Include="frontend/dist/**/*" />
   </ItemGroup>
 
   <!-- Copy Vue Dist files to Output Directory for Debugging/Standard Run -->
   <Target Name="CopyFrontendToOutput" AfterTargets="Build">
     <ItemGroup>
-      <_FrontendFiles Include="frontend\dist\**\*" />
+      <_FrontendFiles Include="frontend/dist/**/*" />
     </ItemGroup>
-    <Copy SourceFiles="@(_FrontendFiles)" DestinationFolder="$(OutDir)\wwwroot\%(RecursiveDir)" />
+    <Copy SourceFiles="@(_FrontendFiles)" DestinationFolder="$(OutDir)/wwwroot/%(RecursiveDir)" />
   </Target>
 
 </Project>
