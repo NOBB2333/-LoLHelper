@@ -8,7 +8,9 @@
     <PublishAot>false</PublishAot> <!-- Disable AOT temporarily for Mac dev -->
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- Use Windows P/Invoke logic -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon></ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,9 +18,17 @@
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="9.0.0" />
   </ItemGroup>
 
-  <!-- Embed Vue Dist files -->
+  <!-- Embed Vue Dist files for SingleFile/AOT fallback -->
   <ItemGroup>
     <EmbeddedResource Include="frontend\dist\**\*" />
   </ItemGroup>
+
+  <!-- Copy Vue Dist files to Output Directory for Debugging/Standard Run -->
+  <Target Name="CopyFrontendToOutput" AfterTargets="Build">
+    <ItemGroup>
+      <_FrontendFiles Include="frontend\dist\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_FrontendFiles)" DestinationFolder="$(OutDir)\wwwroot\%(RecursiveDir)" />
+  </Target>
 
 </Project>

@@ -34,13 +34,46 @@ class Program
             {
                 var window = sender as PhotinoWindow;
                 HandleWebMessage(window, message);
-            })
-            .Load("wwwroot/index.html"); 
+            });
 
-        // Inject resource handler for embedded files (Optional for SingleFile)
-        // For this demo, we assume the build copies the dist files or we load from file system
-        // To make it truly single file, we would use _window.RegisterCustomSchemeHandler.
-        // But for simplicity in this step, we rely on the file system or default behavior.
+        // Try to load from local file system first (Debug mode), then fallback to Embedded Resource (Single File)
+        string localIndex = Path.Combine(AppContext.BaseDirectory, "wwwroot", "index.html");
+        if (File.Exists(localIndex))
+        {
+            _window.Load(localIndex);
+        }
+        else
+        {
+            // Register a custom scheme for embedded resources
+            _window.RegisterCustomSchemeHandler("app", (object sender, string scheme, string url, out string contentType) =>
+            {
+                contentType = "text/plain";
+                var path = new Uri(url).AbsolutePath.TrimStart('/');
+                if (string.IsNullOrEmpty(path)) path = "index.html";
+
+                // Embedded resources are named "LoLHelperCS.frontend.dist.{path}"
+                // Slashes become dots in resource names
+                var resourcePath = $"LoLHelperCS.frontend.dist.{path.Replace('/', '.')}";
+                
+                var assembly = typeof(Program).Assembly;
+                var stream = assembly.GetManifestResourceStream(resourcePath);
+
+                if (stream == null)
+                {
+                    // Fallback try w/o prefix if needed or debug log
+                    return null;
+                }
+
+                if (path.EndsWith(".html")) contentType = "text/html";
+                else if (path.EndsWith(".js")) contentType = "text/javascript";
+                else if (path.EndsWith(".css")) contentType = "text/css";
+                else if (path.EndsWith(".svg")) contentType = "image/svg+xml";
+
+                return stream;
+            });
+            
+            _window.Load("app://local/index.html");
+        }
 
         _window.WaitForClose();
         _cts.Cancel();
