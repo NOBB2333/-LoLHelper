@@ -5,14 +5,15 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using System.Text.Json; // Fix missing import
 
 namespace LoLHelperCS;
 
 public class LcuConnector
 {
-    private string _port;
-    private string _token;
-    private HttpClient _httpClient;
+    private string? _port;
+    private string? _token;
+    private HttpClient? _httpClient;
     public bool IsConnected => !string.IsNullOrEmpty(_token);
 
     public async Task<bool> ConnectAsync()
