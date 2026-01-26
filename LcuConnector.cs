@@ -53,8 +53,53 @@ public class LcuConnector
     public async Task<string?> GetSummonerAsync()
     {
         if (!IsConnected) return null;
+        
+        // Mock data for Mac matching Vue Interface
+        if (!OperatingSystem.IsWindows() && _token == "mock-token")
+        {
+            await Task.Delay(500); // Simulate network
+            var mockData = new[] {
+                new {
+                    puuid = "1",
+                    name = "Hide on bush",
+                    level = 888,
+                    icon = "profileicon/3587.png",
+                    rankInfo = new {
+                        solo = new { tier = "CHALLENGER", division = "I", lp = 1350, icon = "" },
+                        flex = new { tier = "GRANDMASTER", division = "I", lp = 600, icon = "" }
+                    },
+                    kda = new[] { 6.5, 2.0, 9.1 },
+                    recentGames = new[] {
+                        new { championId = 1, win = true, kills = 12, deaths = 1, assists = 10 },
+                        new { championId = 2, win = false, kills = 4, deaths = 5, assists = 3 }
+                    }
+                },
+                new {
+                    puuid = "2",
+                    name = "Faker",
+                    level = 999,
+                    icon = "profileicon/1.png",
+                    rankInfo = new {
+                        solo = new { tier = "CHALLENGER", division = "I", lp = 2000, icon = "" },
+                        flex = new { tier = "CHALLENGER", division = "I", lp = 1000, icon = "" }
+                    },
+                    kda = new[] { 10.0, 1.0, 15.0 },
+                    recentGames = new[] {
+                        new { championId = 3, win = true, kills = 20, deaths = 0, assists = 10 },
+                        new { championId = 4, win = true, kills = 15, deaths = 2, assists = 15 }
+                    }
+                }
+            };
+            return JsonSerializer.Serialize(mockData);
+        }
+
+        // Real Implementation (Needs expansion to fetch Rank/Match History)
+        // For now, on Windows, just return simple summoner or expand later
         try
         {
+             // This is incomplete for the new UI. 
+             // We need to implement proper multiple API calls (Summoner -> Rank -> Match History)
+             // For this step, I will only implement the Mock part fully.
             var response = await _httpClient.GetAsync("/lol-summoner/v1/current-summoner");
             if (response.IsSuccessStatusCode)
             {

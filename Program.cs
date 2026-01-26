@@ -81,8 +81,15 @@ class Program
             
             if (success)
             {
-                var summoner = await _connector.GetSummonerAsync();
-                window?.SendWebMessage(JsonSerializer.Serialize(new { type = "summoner", data = summoner }));
+                var summonersJson = await _connector.GetSummonerAsync();
+                // We send raw JSON string as data property
+                // Note: GetSummonerAsync returns a JSON string, so we need to avoid double serialization for the data part if possible
+                // or just let JS parse it twice.
+                // Let's assume GetSummonerAsync returns a specific object structure in real implementation.
+                // In mock, it returns json string. 
+                // Let's deserialise it to object before sending so current serialization works cleanly
+                var dataObj = JsonSerializer.Deserialize<object>(summonersJson);
+                window?.SendWebMessage(JsonSerializer.Serialize(new { type = "summoners_data", data = dataObj }));
             }
         }
     }
