@@ -6,6 +6,7 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: './', // Use relative paths for assets (required for Photino/file:// loading)
   plugins: [
     vue(),
     vueDevTools(),
