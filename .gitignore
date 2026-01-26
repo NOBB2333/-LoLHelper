@@ -8,19 +8,11 @@ obj/
 
 # Node.js / Vue - Ignore source files, keep compiled dist
 node_modules/
-frontend/node_modules/
-frontend/src/
-frontend/public/
-frontend/*.json
-frontend/*.ts
-frontend/*.md
-frontend/env.d.ts
+frontend/
+!frontend/dist/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-
-# Keep frontend/dist/ (do NOT ignore it)
-# !frontend/dist/
 
 # macOS
 .DS_Store
