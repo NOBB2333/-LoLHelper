@@ -32,10 +32,15 @@ public static partial class NativeMethods
     [LibraryImport("user32.dll")]
     public static partial IntPtr GetForegroundWindow();
 
-    [LibraryImport("user32.dll")]
+    [LibraryImport("user32.dll", EntryPoint = "ShowWindow")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
+    [LibraryImport("user32.dll")]
+    public static partial short GetAsyncKeyState(int vKey);
+
+    public const int SW_HIDE = 0;
+    public const int SW_SHOWNORMAL = 1;
     public const int SW_RESTORE = 9;
     public const int WM_HOTKEY = 0x0312;
     public const uint MOD_ALT = 0x0001;

@@ -21,7 +21,6 @@ class Program
         if (OperatingSystem.IsWindows())
         {
             var hotkeyThread = new Thread(HotkeyLoop);
-            hotkeyThread.SetApartmentState(ApartmentState.STA);
             hotkeyThread.IsBackground = true;
             hotkeyThread.Start();
         }
@@ -35,13 +34,39 @@ class Program
             {
                 var window = sender as PhotinoWindow;
                 HandleWebMessage(window, message);
-            })
-            .Load("wwwroot/index.html"); 
+            });
 
-        // Inject resource handler for embedded files (Optional for SingleFile)
-        // For this demo, we assume the build copies the dist files or we load from file system
-        // To make it truly single file, we would use _window.RegisterCustomSchemeHandler.
-        // But for simplicity in this step, we rely on the file system or default behavior.
+        // 1. Fix White Screen: Robust Loading Logic
+        // Try to load from local file system first (Debug mode)
+        string localIndex = Path.Combine(AppContext.BaseDirectory, "wwwroot", "index.html");
+        // If not found, use Embedded Resource (Single File Release)
+        if (!File.Exists(localIndex))
+        {
+            _window.RegisterCustomSchemeHandler("app", (object sender, string scheme, string url, out string contentType) =>
+            {
+                contentType = "text/plain";
+                var path = new Uri(url).AbsolutePath.TrimStart('/');
+                if (string.IsNullOrEmpty(path)) path = "index.html";
+
+                var resourcePath = $"LoLHelperCS.frontend.dist.{path.Replace('/', '.')}";
+                var assembly = typeof(Program).Assembly;
+                var stream = assembly.GetManifestResourceStream(resourcePath);
+
+                if (stream == null) return null;
+
+                if (path.EndsWith(".html")) contentType = "text/html";
+                else if (path.EndsWith(".js")) contentType = "text/javascript";
+                else if (path.EndsWith(".css")) contentType = "text/css";
+                else if (path.EndsWith(".svg")) contentType = "image/svg+xml";
+
+                return stream;
+            });
+            _window.Load("app://local/index.html");
+        }
+        else
+        {
+            _window.Load(localIndex);
+        }
 
         _window.WaitForClose();
         _cts.Cancel();
@@ -64,29 +89,45 @@ class Program
 
     private static void HotkeyLoop()
     {
-        // Register Alt+Space (MOD_ALT=1, VK_SPACE=0x20)
-        // HWND=IntPtr.Zero means thread message, but requires message loop.
-        if (!NativeMethods.RegisterHotKey(IntPtr.Zero, 1, NativeMethods.MOD_ALT, NativeMethods.VK_SPACE))
-        {
-             // Log error
-        }
+        // 2. Fix Hotkey: "Hold to Show" behavior (Polling)
+        // Detect Alt (0x12) + Space (0x20)
+        // You can change keys here.
+        
+        bool isVisible = false;
 
-        NativeMethods.MSG msg;
-        while (NativeMethods.GetMessage(out msg, IntPtr.Zero, 0, 0) && !_cts.IsCancellationRequested)
+        while (!_cts.IsCancellationRequested)
         {
-            if (msg.message == NativeMethods.WM_HOTKEY)
+            // Check if Alt and Space are currently pressed
+            // GetAsyncKeyState returns short, highest bit set means key is down
+            bool altDown = (NativeMethods.GetAsyncKeyState(0x12) & 0x8000) != 0; 
+            bool spaceDown = (NativeMethods.GetAsyncKeyState(0x20) & 0x8000) != 0;
+
+            bool shouldShow = altDown && spaceDown;
+
+            if (shouldShow && !isVisible)
             {
-                // Bring window to front
-                if (_window != null)
+                // Show Window
+                 if (_window != null)
                 {
-                    NativeMethods.ShowWindow(_window.WindowHandle, NativeMethods.SW_RESTORE);
+                    NativeMethods.ShowWindow(_window.WindowHandle, NativeMethods.SW_SHOWNORMAL);
                     NativeMethods.SetForegroundWindow(_window.WindowHandle);
+                    isVisible = true;
                 }
             }
-            NativeMethods.TranslateMessage(ref msg);
-            NativeMethods.DispatchMessage(ref msg);
+            else if (!shouldShow && isVisible)
+            {
+                // Hide Window (Minimize or Hide)
+                // NativeMethods.ShowWindow(_window.WindowHandle, NativeMethods.SW_HIDE); // Completely hide
+                // Or user might just want to minimize? User said "Show to front... then go back".
+                // Usually "Hide" is cleaner for an overlay tool.
+                if (_window != null)
+                {
+                    NativeMethods.ShowWindow(_window.WindowHandle, NativeMethods.SW_HIDE);
+                    isVisible = false;
+                }
+            }
+
+            Thread.Sleep(50); // Poll every 50ms
         }
-        
-        NativeMethods.UnregisterHotKey(IntPtr.Zero, 1);
     }
 }
