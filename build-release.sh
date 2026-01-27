@@ -14,3 +14,6 @@ echo "Building C# Single File Executable (Windows x64)..."
 dotnet publish -r win-x64 -c Release /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true --self-contained true
 
 echo "Done. Check bin/Release/net10.0/win-x64/publish/"
+
+
+

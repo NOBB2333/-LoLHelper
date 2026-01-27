@@ -1,10 +1,46 @@
 <!DOCTYPE html>
-<html lang="">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8">
     <link rel="icon" href="/favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vite App</title>
+    <title>LoL Helper - Game Info</title>
+    <style>
+      /* 加载时的占位样式 - 避免白屏 */
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #0F1115;
+        color: #E0E0E0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      
+      #app:empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        gap: 16px;
+      }
+      
+      #app:empty::before {
+        content: "⚔️";
+        font-size: 3rem;
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+      
+      #app:empty::after {
+        content: "Loading Game Info...";
+        font-size: 1rem;
+        color: #909090;
+      }
+      
+      @keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.95); }
+      }
+    </style>
   </head>
   <body>
     <div id="app"></div>
