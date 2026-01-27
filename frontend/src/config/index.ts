@@ -33,18 +33,18 @@ export const config = {
 
     // 段位名称汉化
     tierTranslations: {
-        'Challenger': '最强王者',
-        'Grandmaster': '傲世宗师',
-        'Master': '超凡大师',
-        'Diamond': '璀璨钻石',
-        'Emerald': '流光翡翠',
-        'Platinum': '华贵铂金',
-        'Gold': '荣耀黄金',
-        'Silver': '不屈白银',
-        'Bronze': '英勇黄铜',
-        'Iron': '坚韧黑铁',
-        'Unranked': '未定级',
-        'NA': '未定级'
+        'Challenger': '王者',
+        'Grandmaster': '宗师',
+        'Master': '大师',
+        'Diamond': '钻石',
+        'Emerald': '翡翠',
+        'Platinum': '铂金',
+        'Gold': '黄金',
+        'Silver': '白银',
+        'Bronze': '青铜',
+        'Iron': '黑铁',
+        'Unranked': '未定',
+        'NA': '未定'
     } as Record<string, string>,
 
     // 开黑组颜色（不同组用不同颜色边框标识）

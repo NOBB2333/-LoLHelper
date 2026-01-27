@@ -102,35 +102,37 @@ const premadeLabel = computed(() => {
           <div class="rank-item" title="单双排位">
             <span class="rank-type">单</span>
             <span class="rank-value" :style="{ color: getRankColor(player.rankInfo.solo.tier) }">
-              {{ getRankName(player.rankInfo.solo.tier) }} {{ player.rankInfo.solo.division }}
+              {{ getRankName(player.rankInfo.solo.tier) }} 
+              <span v-if="player.rankInfo.solo.division">{{ player.rankInfo.solo.division }}</span>
+              <span v-else-if="player.rankInfo.solo.tier !== 'Unranked'" class="rank-lp">{{ player.rankInfo.solo.lp }}点</span>
             </span>
           </div>
           <!-- 灵活排 -->
           <div class="rank-item" title="灵活排位">
             <span class="rank-type">灵</span>
             <span class="rank-value" :style="{ color: getRankColor(player.rankInfo.flex.tier) }">
-              {{ getRankName(player.rankInfo.flex.tier) }} {{ player.rankInfo.flex.division }}
+              {{ getRankName(player.rankInfo.flex.tier) }} 
+              <span v-if="player.rankInfo.flex.division">{{ player.rankInfo.flex.division }}</span>
+              <span v-else-if="player.rankInfo.flex.tier !== 'Unranked'" class="rank-lp">{{ player.rankInfo.flex.lp }}点</span>
             </span>
           </div>
         </div>
       </div>
 
-      <!-- 右侧：数据整合区域 (垂直堆叠) -->
+      <!-- 右侧：数据整合区域 (完全垂直堆叠) -->
       <div class="right-stats">
-        <!-- 第一行：数值信息 (KDA + 胜率) -->
-        <div class="stats-line">
-          <span class="stat-item">
-            <span class="val" :style="{ color: getKdaColor(player.kda) }">{{ calculateKda(player.kda) }}</span>
-            <span class="lbl">KDA</span>
-          </span>
-          <span class="separator">/</span>
-          <span class="stat-item">
-            <span class="val" :class="{ high: player.winRate >= 55, low: player.winRate < 45 }">{{ player.winRate.toFixed(0) }}%</span>
-            <span class="lbl">胜率</span>
-          </span>
+        <!-- KDA -->
+        <div class="stat-row-stack">
+          <span class="val" :style="{ color: getKdaColor(player.kda) }">{{ calculateKda(player.kda) }}</span>
+          <span class="lbl">KDA</span>
+        </div>
+        <!-- 胜率 -->
+        <div class="stat-row-stack">
+          <span class="val" :class="{ high: player.winRate >= 55, low: player.winRate < 45 }">{{ player.winRate.toFixed(0) }}%</span>
+          <span class="lbl">胜率</span>
         </div>
 
-        <!-- 下两行：10场战绩 (圆角矩形, 5x2) -->
+        <!-- 10场战绩 (圆角矩形, 5x2) -->
         <div class="quick-results">
           <div 
             v-for="(game, idx) in player.recentGames.slice(0, 10)" 
@@ -335,55 +337,46 @@ const premadeLabel = computed(() => {
   flex-direction: column;
   align-items: flex-end; /* 右对齐 */
   justify-content: center;
-  gap: 6px;
+  gap: 3px; /* 紧凑间距 */
   flex-shrink: 0;
 }
 
-/* 数值行 */
-.stats-line {
+/* 数值行 (KDA/胜率) */
+.stat-row-stack {
   display: flex;
   align-items: baseline;
-  gap: 6px;
-  height: 14px;
+  gap: 3px;
+  line-height: 1.1;
+  height: 13px; /* 固定高度 */
 }
 
-.stat-item {
-  display: flex;
-  align-items: baseline;
-  gap: 2px;
-}
-
-.stat-item .val {
-  font-size: 0.85rem;
+.stat-row-stack .val {
+  font-size: 0.8rem;
   font-weight: 700;
-  line-height: 1;
 }
 
-.stat-item .val.high { color: var(--accent-green); }
-.stat-item .val.low { color: var(--accent-red); }
+.stat-row-stack .val.high { color: var(--accent-green); }
+.stat-row-stack .val.low { color: var(--accent-red); }
 
-.stat-item .lbl {
-  font-size: 0.6rem;
+.stat-row-stack .lbl {
+  font-size: 0.55rem;
   color: var(--text-muted);
   text-transform: uppercase;
+  margin-left: 1px;
 }
 
-.separator {
-  color: var(--border-color);
-  font-size: 0.7rem;
-}
-
-/* 10场战绩 - 圆角矩形 - 5x2 */
+/* 10场战绩 - 圆角正方形 - 5x2 */
 .quick-results {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 2px;
-  width: 48px; /* 调整宽度适配矩形 */
+  gap: 3px; /* 间距稍微加大一点点 */
+  width: 45px;
+  margin-top: 2px;
 }
 
 .result-rect {
-  width: 8px; /* 矩形宽度 */
-  height: 6px; /* 矩形高度 */
+  width: 7px; /* 矩形宽度 */
+  height: 7px; /* 矩形高度 */
   border-radius: 2px; /* 圆角 */
 }
 
