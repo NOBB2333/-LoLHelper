@@ -8,6 +8,7 @@ defineProps<{
   gamePhase: string
   gameInfo: GameSessionInfo | null
   loading: boolean
+  errorMessage?: string
 }>()
 
 defineEmits(['connect', 'refresh', 'mock'])
@@ -24,8 +25,13 @@ defineEmits(['connect', 'refresh', 'mock'])
     />
 
     <main class="main">
+      <!-- 错误提示 -->
+      <div v-if="errorMessage" class="error-banner">
+        {{ errorMessage }}
+      </div>
+
       <!-- 加载状态 -->
-      <div v-if="loading" class="loading-state">
+      <div v-else-if="loading" class="loading-state">
         <div class="spinner"></div>
         <p>正在获取对局信息...</p>
       </div>
@@ -143,5 +149,16 @@ kbd {
 .empty-actions {
   display: flex;
   gap: 10px;
+}
+
+.error-banner {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid var(--accent-red);
+  color: var(--accent-red);
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  text-align: center;
+  font-size: 0.9rem;
 }
 </style>

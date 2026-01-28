@@ -604,6 +604,17 @@ public class LcuConnector
 
     private (string? port, string? token) GetLcuInfoWindows()
     {
+        // 1. First try WMIC (Standard way)
+        var (port, token) = GetLcuInfoViaWmic();
+        if (!string.IsNullOrEmpty(port) && !string.IsNullOrEmpty(token))
+            return (port, token);
+
+        // 2. Fallback to PowerShell (If WMIC is disabled/broken)
+        return GetLcuInfoViaPowerShell();
+    }
+
+    private (string? port, string? token) GetLcuInfoViaWmic()
+    {
         try
         {
             var process = new Process
@@ -621,20 +632,54 @@ public class LcuConnector
             string output = process.StandardOutput.ReadToEnd();
             process.WaitForExit();
 
-            if (string.IsNullOrWhiteSpace(output)) return (null, null);
-
-            var portMatch = Regex.Match(output, "--app-port=([0-9]+)");
-            var tokenMatch = Regex.Match(output, "--remoting-auth-token=([a-zA-Z0-9_-]+)");
-
-            if (portMatch.Success && tokenMatch.Success)
-            {
-                return (portMatch.Groups[1].Value, tokenMatch.Groups[1].Value);
-            }
+            return ParseLcuInfoFromCommandLine(output);
         }
         catch
         {
-            // generic catch
+            return (null, null);
         }
+    }
+
+    private (string? port, string? token) GetLcuInfoViaPowerShell()
+    {
+        try
+        {
+            var process = new Process
+            {
+                StartInfo = new ProcessStartInfo
+                {
+                    FileName = "powershell",
+                    Arguments = "-NoProfile -Command \"Get-CimInstance Win32_Process -Filter \\\"Name = 'LeagueClientUx.exe'\\\" | Select-Object -ExpandProperty CommandLine\"",
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    CreateNoWindow = true
+                }
+            };
+            process.Start();
+            string output = process.StandardOutput.ReadToEnd();
+            process.WaitForExit();
+
+            return ParseLcuInfoFromCommandLine(output);
+        }
+        catch
+        {
+            return (null, null);
+        }
+    }
+
+    private (string? port, string? token) ParseLcuInfoFromCommandLine(string output)
+    {
+        if (string.IsNullOrWhiteSpace(output)) return (null, null);
+
+        // More robust regex patterns
+        var portMatch = Regex.Match(output, @"--app-port=(\d+)");
+        var tokenMatch = Regex.Match(output, @"--remoting-auth-token=([\w-]+)");
+
+        if (portMatch.Success && tokenMatch.Success)
+        {
+            return (portMatch.Groups[1].Value, tokenMatch.Groups[1].Value);
+        }
+        
         return (null, null);
     }
 

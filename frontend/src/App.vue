@@ -76,6 +76,19 @@ const loadMock = () => {
     }, 300)
   } else {
     sendMessage('get_mock_data')
+    
+    // 超时保护：如果2秒内没有收到数据，降级使用本地 Mock 数据
+    setTimeout(() => {
+      if (loading.value) {
+        console.warn('[App] Mock data timeout, falling back to local data')
+        gameInfo.value = createMockData()
+        gamePhase.value = 'InProgress'
+        // 注意：isConnected 保持当前状态或者设为 false，因为确实没连上后端
+        loading.value = false
+        // 可选：提示用户
+        // errorMessage.value = '连接后端超时，使用本地演示数据'
+      }
+    }, 2000)
   }
 }
 
@@ -109,6 +122,7 @@ onMounted(() => {
     :game-phase="gamePhase"
     :game-info="gameInfo"
     :loading="loading"
+    :error-message="errorMessage"
     @connect="connect"
     @refresh="refresh"
     @mock="loadMock"

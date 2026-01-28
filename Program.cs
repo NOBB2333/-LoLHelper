@@ -18,6 +18,31 @@ class Program
     [STAThread]
     static void Main(string[] args)
     {
+        
+        // DEBUG: Logging to file to diagnose startup issues
+        try 
+        {
+            var logPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "debug_log.txt");
+            File.WriteAllText(logPath, $"Startup Log: {DateTime.Now}\n");
+            
+            // Log embedded resources
+            var assembly = typeof(Program).Assembly;
+            var resources = assembly.GetManifestResourceNames();
+            File.AppendAllText(logPath, $"Detected {resources.Length} Embedded Resources:\n");
+            foreach (var res in resources)
+            {
+                File.AppendAllText(logPath, $" - {res}\n");
+            }
+        }
+        catch { /* Ignore logging errors */ }
+
+        AppDomain.CurrentDomain.UnhandledException += (s, e) => {
+            try {
+                var logPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "debug_log.txt");
+                File.AppendAllText(logPath, $"\n[CRITICAL ERROR] {(e.ExceptionObject as Exception)?.ToString()}\n");
+            } catch { }
+        };
+
         // Start Hotkey Thread (Windows Only)
         if (OperatingSystem.IsWindows())
         {
@@ -25,6 +50,17 @@ class Program
             hotkeyThread.IsBackground = true;
             hotkeyThread.Start();
         }
+
+        // Load Frontend - determine path first
+        string localIndex = Path.Combine(AppContext.BaseDirectory, "wwwroot", "index.html");
+        
+        // Log path check
+        try {
+            var logPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "debug_log.txt");
+            File.AppendAllText(logPath, $"Checking local index: {localIndex} (Exists: {File.Exists(localIndex)})\n");
+        } catch { }
+
+        bool useEmbeddedResources = !File.Exists(localIndex);
 
         _window = new PhotinoWindow()
             .SetTitle("LoL Helper - Game Info")
@@ -37,33 +73,36 @@ class Program
                 _ = HandleWebMessageAsync(window, message);
             });
 
-        // Load Frontend
-        string localIndex = Path.Combine(AppContext.BaseDirectory, "wwwroot", "index.html");
-        if (!File.Exists(localIndex))
+        // Load embedded resources if wwwroot doesn't exist
+        if (useEmbeddedResources)
         {
-            _window.RegisterCustomSchemeHandler("app", (object sender, string scheme, string url, out string contentType) =>
+            var assembly = typeof(Program).Assembly;
+            var indexStream = assembly.GetManifestResourceStream("LoLHelperCS.frontend.dist.index.html");
+            
+            if (indexStream != null)
             {
-                contentType = "text/plain";
-                var path = new Uri(url).AbsolutePath.TrimStart('/');
-                if (string.IsNullOrEmpty(path)) path = "index.html";
-
-                var resourcePath = $"LoLHelperCS.frontend.dist.{path.Replace('/', '.')}";
-                var assembly = typeof(Program).Assembly;
-                var stream = assembly.GetManifestResourceStream(resourcePath);
-
-                if (stream == null) return null;
-
-                if (path.EndsWith(".html")) contentType = "text/html";
-                else if (path.EndsWith(".js")) contentType = "text/javascript";
-                else if (path.EndsWith(".css")) contentType = "text/css";
-                else if (path.EndsWith(".svg")) contentType = "image/svg+xml";
-
-                return stream;
-            });
-            _window.Load("app://local/index.html");
+                using var reader = new StreamReader(indexStream);
+                var htmlContent = reader.ReadToEnd();
+                
+                try {
+                    var logPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "debug_log.txt");
+                    File.AppendAllText(logPath, $"[SUCCESS] Loading inlined HTML from embedded resources, length: {htmlContent.Length}\n");
+                } catch {}
+                
+                // All JS/CSS are inlined, so LoadRawString works perfectly
+                _window.LoadRawString(htmlContent);
+            }
+            else
+            {
+                try {
+                    var logPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "debug_log.txt");
+                    File.AppendAllText(logPath, "[ERROR] Failed to load index.html from embedded resources\n");
+                } catch {}
+            }
         }
         else
         {
+            // Load the local index.html file
             _window.Load(localIndex);
         }
 
