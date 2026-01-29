@@ -1,15 +1,35 @@
 <script setup lang="ts">
-import { ref, onMounted, provide } from 'vue'
+import { ref, onMounted, provide, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import MainLayout from '@/layouts/MainLayout.vue'
 import type { GameSessionInfo } from '@/types'
 import { createMockData } from '@/types'
 
-// 状态
-const isConnected = ref(false)
+// 状态（开发模式默认连接成功）  蛀牙用于测试
+const isConnected = ref(true)
 const gamePhase = ref('None')
 const gameInfo = ref<GameSessionInfo | null>(null)
 const loading = ref(false)
 const errorMessage = ref('')
+
+const route = useRoute()
+
+// Route-based Theme Switching
+watch(
+  () => route.path,
+  (path) => {
+    const isGamePage = path === '/game' || path.startsWith('/game')
+    const theme = isGamePage ? 'dark' : 'light'
+    document.documentElement.setAttribute('data-theme', theme)
+    // Optional: Add class to body for extra specificity if needed
+    if (isGamePage) {
+      document.body.classList.add('dark-theme')
+    } else {
+      document.body.classList.remove('dark-theme')
+    }
+  },
+  { immediate: true }
+)
 
 // 提供状态给子组件
 provide('isConnected', isConnected)
@@ -37,26 +57,20 @@ const refresh = () => {
 
 const loadMock = () => {
   loading.value = true
-  // 开发模式本地 mock
-  if (!(window as any).external?.sendMessage) {
-    setTimeout(() => {
+  
+  // 不管环境如何，先立即使用本地 mock 数据
+  setTimeout(() => {
+    if (!gameInfo.value) {
+      console.log('[App] Loading local mock data')
       gameInfo.value = createMockData()
       gamePhase.value = 'InProgress'
-      isConnected.value = true
       loading.value = false
-    }, 300)
-  } else {
+    }
+  }, 100)
+  
+  // 如果在 Photino 环境，也尝试从后端获取（可能更完整）
+  if ((window as any).external?.sendMessage) {
     sendMessage('get_mock_data')
-    
-    // 超时保护
-    setTimeout(() => {
-      if (loading.value) {
-        console.warn('[App] Mock data timeout, falling back to local data')
-        gameInfo.value = createMockData()
-        gamePhase.value = 'InProgress'
-        loading.value = false
-      }
-    }, 2000)
   }
 }
 

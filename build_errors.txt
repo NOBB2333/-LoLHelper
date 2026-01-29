@@ -1,0 +1,45 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(729,29): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(733,34): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(734,20): error CS0103: The name '_baseUrl' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(750,29): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(754,26): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(755,20): error CS0103: The name '_baseUrl' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(769,29): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(773,26): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(774,20): error CS0103: The name '_baseUrl' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(788,29): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(801,20): error CS0103: The name '_baseUrl' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(805,34): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(819,29): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(832,20): error CS0103: The name '_baseUrl' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(836,34): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(850,29): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(854,34): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(855,20): error CS0103: The name '_baseUrl' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+
+Build FAILED.
+
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(729,29): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(733,34): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(734,20): error CS0103: The name '_baseUrl' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(750,29): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(754,26): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(755,20): error CS0103: The name '_baseUrl' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(769,29): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(773,26): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(774,20): error CS0103: The name '_baseUrl' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(788,29): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(801,20): error CS0103: The name '_baseUrl' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(805,34): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(819,29): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(832,20): error CS0103: The name '_baseUrl' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(836,34): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(850,29): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(854,34): error CS0103: The name '_client' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LcuConnector.cs(855,20): error CS0103: The name '_baseUrl' does not exist in the current context [D:\4_Code\1_Python\CheckDiff\LoLHelperCS\LoLHelperCS.csproj]
+    0 Warning(s)
+    18 Error(s)
+
+Time Elapsed 00:00:05.06

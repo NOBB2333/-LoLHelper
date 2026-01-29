@@ -5,25 +5,31 @@ const router = createRouter({
     routes: [
         {
             path: '/',
-            redirect: '/game'
+            redirect: '/home'
+        },
+        {
+            path: '/home',
+            name: 'home',
+            component: () => import('@/pages/HomePage.vue'),
+            meta: { title: '首页', icon: 'Home' }
         },
         {
             path: '/game',
             name: 'game',
             component: () => import('@/pages/GamePage.vue'),
-            meta: { title: '对局信息', icon: '🎮' }
+            meta: { title: '对局信息', icon: 'Gamepad2' }
         },
         {
             path: '/stats',
             name: 'stats',
             component: () => import('@/pages/StatsPage.vue'),
-            meta: { title: '战绩统计', icon: '📊' }
+            meta: { title: '战绩统计', icon: 'BarChart3' }
         },
         {
             path: '/settings',
             name: 'settings',
             component: () => import('@/pages/SettingsPage.vue'),
-            meta: { title: '设置', icon: '⚙️' }
+            meta: { title: '设置', icon: 'Settings' }
         }
     ]
 })

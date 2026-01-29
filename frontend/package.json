@@ -11,15 +11,19 @@
     "type-check": "vue-tsc --build"
   },
   "dependencies": {
+    "daisyui": "^5.5.14",
+    "lucide-vue-next": "^0.563.0",
     "vue": "^3.5.26",
     "vue-router": "^4.6.4"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.1.18",
     "@tsconfig/node24": "^24.0.4",
     "@types/node": "^24.10.9",
     "@vitejs/plugin-vue": "^6.0.3",
     "@vue/tsconfig": "^0.8.1",
     "npm-run-all2": "^8.0.4",
+    "tailwindcss": "^4.1.18",
     "typescript": "~5.9.3",
     "vite": "^7.3.1",
     "vite-plugin-singlefile": "^2.3.0",

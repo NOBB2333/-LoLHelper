@@ -5,6 +5,8 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Photino.NET;
+using LoLHelperCS.Lcu;
+using LoLHelperCS.Settings;
 
 namespace LoLHelperCS;
 

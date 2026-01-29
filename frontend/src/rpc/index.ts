@@ -69,39 +69,81 @@ export function handleRpcResponse(message: any) {
     }
 }
 
+// 设置类型
+export interface AppSettings {
+    autoAcceptMatch: boolean
+    autoAcceptDelay: number
+    autoPickChampionId: number
+    autoBanChampionId: number
+    lolClientPath: string
+}
+
+// 英雄信息
+export interface ChampionInfo {
+    id: number
+    name: string
+    alias: string
+}
+
 // 后端方法代理
 export const backend = {
-    /**
-     * 连接到 LCU 客户端
-     */
+    // =========== 连接相关 ===========
+
+    /** 连接到 LCU 客户端 */
     connect: (): Promise<boolean> => sendRpcRequest('connect'),
 
-    /**
-     * 获取当前游戏阶段
-     */
+    /** 获取当前游戏阶段 */
     getGamePhase: (): Promise<string> => sendRpcRequest('getGamePhase'),
 
-    /**
-     * 获取完整的游戏信息（10名玩家数据）
-     */
+    /** 获取完整的游戏信息（10名玩家数据） */
     getGameInfo: (): Promise<any> => sendRpcRequest('getGameInfo'),
 
-    /**
-     * 获取 Mock 测试数据
-     */
+    /** 获取 Mock 测试数据 */
     getMockData: (): Promise<any> => sendRpcRequest('getMockData'),
 
-    /**
-     * 获取连接状态
-     */
-    getStatus: (): Promise<{ connected: boolean; phase: string }> =>
-        sendRpcRequest('getStatus'),
+    /** 获取连接状态 */
+    getStatus: (): Promise<{ connected: boolean }> => sendRpcRequest('getStatus'),
 
-    /**
-     * 通用方法调用（用于扩展）
-     */
-    call: <T = any>(method: string, params?: any): Promise<T> =>
-        sendRpcRequest(method, params)
+    // =========== 自动对局相关 ===========
+
+    /** 接受对局 */
+    acceptMatch: (): Promise<boolean> => sendRpcRequest('acceptMatch'),
+
+    /** 获取对局准备状态 */
+    getReadyCheckStatus: (): Promise<any> => sendRpcRequest('getReadyCheckStatus'),
+
+    /** 获取选人阶段会话 */
+    getChampSelectSession: (): Promise<any> => sendRpcRequest('getChampSelectSession'),
+
+    /** 选择英雄 */
+    selectChampion: (actionId: number, championId: number, complete = false): Promise<boolean> =>
+        sendRpcRequest('selectChampion', { actionId, championId, complete }),
+
+    /** 禁用英雄 */
+    banChampion: (actionId: number, championId: number, complete = false): Promise<boolean> =>
+        sendRpcRequest('banChampion', { actionId, championId, complete }),
+
+    /** 获取英雄列表 */
+    getChampions: (): Promise<ChampionInfo[]> => sendRpcRequest('getChampions'),
+
+    // =========== 客户端启动 ===========
+
+    /** 启动 LOL 客户端 */
+    startLolClient: (): Promise<boolean> => sendRpcRequest('startLolClient'),
+
+    /** 查找 LOL 客户端路径 */
+    findLolClientPath: (): Promise<string | null> => sendRpcRequest('findLolClientPath'),
+
+    // =========== 设置 ===========
+
+    /** 获取设置 */
+    getSettings: (): Promise<AppSettings> => sendRpcRequest('getSettings'),
+
+    /** 保存设置 */
+    saveSettings: (settings: AppSettings): Promise<boolean> => sendRpcRequest('saveSettings', settings),
+
+    /** 通用方法调用（用于扩展） */
+    call: <T = any>(method: string, params?: any): Promise<T> => sendRpcRequest(method, params)
 }
 
 export default backend

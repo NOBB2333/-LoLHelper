@@ -2,6 +2,8 @@ using System;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Photino.NET;
+using LoLHelperCS.Lcu;
+using LoLHelperCS.Settings;
 
 namespace LoLHelperCS;
 
@@ -43,11 +45,29 @@ public class RpcHandler
         {
             result = method switch
             {
+                // 连接相关
                 "connect" => await Connect(),
                 "getGamePhase" => await GetGamePhase(),
                 "getGameInfo" => await GetGameInfo(),
                 "getMockData" => await GetMockData(),
                 "getStatus" => GetStatus(),
+                
+                // 自动对局相关
+                "acceptMatch" => await AcceptMatch(),
+                "getReadyCheckStatus" => await GetReadyCheckStatus(),
+                "getChampSelectSession" => await GetChampSelectSession(),
+                "selectChampion" => await SelectChampion(param),
+                "banChampion" => await BanChampion(param),
+                "getChampions" => await GetChampions(),
+                
+                // 客户端启动
+                "startLolClient" => StartLolClient(),
+                "findLolClientPath" => FindLolClientPath(),
+                
+                // 设置
+                "getSettings" => GetSettings(),
+                "saveSettings" => SaveSettings(param),
+                
                 _ => throw new NotSupportedException($"Unknown RPC method: {method}")
             };
         }
@@ -61,7 +81,7 @@ public class RpcHandler
         window?.SendWebMessage(JsonSerializer.Serialize(response));
     }
 
-    // =========== RPC 方法实现 ===========
+    // =========== 连接相关 ===========
 
     private async Task<bool> Connect()
     {
@@ -89,4 +109,98 @@ public class RpcHandler
     {
         return new { connected = _connector.IsConnected };
     }
+
+    // =========== 自动对局相关 ===========
+
+    private async Task<bool> AcceptMatch()
+    {
+        return await _connector.AutoMatch.AcceptMatchAsync();
+    }
+
+    private async Task<object?> GetReadyCheckStatus()
+    {
+        var status = await _connector.AutoMatch.GetReadyCheckStatusAsync();
+        // 返回原始 JSON 字符串，让前端解析
+        if (status != null)
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(status);
+            return doc.RootElement.Clone();
+        }
+        return null;
+    }
+
+    private async Task<object?> GetChampSelectSession()
+    {
+        var session = await _connector.AutoMatch.GetChampSelectSessionAsync();
+        // 返回原始 JSON 字符串，让前端解析
+        if (session != null)
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(session);
+            return doc.RootElement.Clone();
+        }
+        return null;
+    }
+
+    private async Task<bool> SelectChampion(JsonElement? param)
+    {
+        if (param == null) return false;
+        var p = param.Value;
+        int actionId = p.TryGetProperty("actionId", out var a) ? a.GetInt32() : 0;
+        int championId = p.TryGetProperty("championId", out var c) ? c.GetInt32() : 0;
+        bool complete = p.TryGetProperty("complete", out var comp) && comp.GetBoolean();
+        return await _connector.AutoMatch.SelectChampionAsync(actionId, championId, complete);
+    }
+
+    private async Task<bool> BanChampion(JsonElement? param)
+    {
+        if (param == null) return false;
+        var p = param.Value;
+        int actionId = p.TryGetProperty("actionId", out var a) ? a.GetInt32() : 0;
+        int championId = p.TryGetProperty("championId", out var c) ? c.GetInt32() : 0;
+        bool complete = p.TryGetProperty("complete", out var comp) && comp.GetBoolean();
+        return await _connector.AutoMatch.BanChampionAsync(actionId, championId, complete);
+    }
+
+    private async Task<object> GetChampions()
+    {
+        return await _connector.AutoMatch.GetChampionsAsync();
+    }
+
+    // =========== 客户端启动 ===========
+
+    private bool StartLolClient()
+    {
+        return _connector.StartLolClient();
+    }
+
+    private string? FindLolClientPath()
+    {
+        return _connector.FindLolClientPath();
+    }
+
+    // =========== 设置 ===========
+
+    private AppSettings GetSettings()
+    {
+        return SettingsManager.Settings;
+    }
+
+    private bool SaveSettings(JsonElement? param)
+    {
+        if (param == null) return false;
+        
+        try
+        {
+            var settings = JsonSerializer.Deserialize<AppSettings>(param.Value.GetRawText());
+            if (settings != null)
+            {
+                SettingsManager.Save(settings);
+                return true;
+            }
+        }
+        catch { }
+        
+        return false;
+    }
 }
+

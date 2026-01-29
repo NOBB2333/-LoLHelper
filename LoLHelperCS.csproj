@@ -14,8 +14,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationIcon></ApplicationIcon>
     
-    <!-- Suppress AOT warnings for JSON serialization -->
-    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <!-- JSON serialization for AOT -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
   </PropertyGroup>
 
   <ItemGroup>
@@ -28,11 +28,13 @@
   </ItemGroup>
 
   <!-- Copy Vue Dist files to Output Directory for Debugging/Standard Run -->
-  <Target Name="CopyFrontendToOutput" AfterTargets="Build">
+  <!-- 使用 BeforeTargets="Run" 确保 dotnet run 时也会复制 -->
+  <Target Name="CopyFrontendToOutput" AfterTargets="Build" BeforeTargets="Run">
     <ItemGroup>
       <_FrontendFiles Include="frontend/dist/**/*" />
     </ItemGroup>
-    <Copy SourceFiles="@(_FrontendFiles)" DestinationFolder="$(OutDir)/wwwroot/%(RecursiveDir)" />
+    <Message Importance="high" Text="Copying frontend files to $(OutDir)/wwwroot/" />
+    <Copy SourceFiles="@(_FrontendFiles)" DestinationFolder="$(OutDir)/wwwroot/%(RecursiveDir)" SkipUnchangedFiles="false" />
   </Target>
 
 </Project>
