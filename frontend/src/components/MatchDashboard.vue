@@ -14,7 +14,8 @@ defineProps<{
       <div class="team-row blue">
         <div class="team-label">
           <span class="team-icon">🛡️</span>
-          <span>蓝队</span>
+          <span class="team-char">蓝</span>
+          <span class="team-char">队</span>
         </div>
         <div class="players-row">
           <PlayerCard 
@@ -30,7 +31,8 @@ defineProps<{
       <div class="team-row red">
         <div class="team-label">
           <span class="team-icon">⚔️</span>
-          <span>红队</span>
+          <span class="team-char">红</span>
+          <span class="team-char">队</span>
         </div>
         <div class="players-row">
           <PlayerCard 
@@ -79,13 +81,12 @@ defineProps<{
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 8px 12px;
-  border-radius: 8px;
+  padding: 8px 4px;
+  border-radius: 6px;
   font-weight: 700;
-  font-size: 0.85rem;
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-  min-width: 36px;
+  gap: 2px;
+  min-width: 24px;
+  max-width: 24px;
 }
 
 .team-row.blue .team-label {
@@ -101,8 +102,12 @@ defineProps<{
 }
 
 .team-icon {
-  font-size: 1.2rem;
-  margin-bottom: 6px;
+  font-size: 0.9rem;
+}
+
+.team-char {
+  font-size: 0.7rem;
+  line-height: 1.2;
 }
 
 .players-row {

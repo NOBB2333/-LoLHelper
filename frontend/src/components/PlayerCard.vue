@@ -369,20 +369,21 @@ const premadeLabel = computed(() => {
 .quick-results {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 3px; /* 间距稍微加大一点点 */
-  width: 45px;
+  gap: 2px;
+  width: 48px;
   margin-top: 2px;
 }
 
 .result-rect {
-  width: 7px; /* 矩形宽度 */
-  height: 7px; /* 矩形高度 */
+  width: 8px; /* 矩形宽度 */
+  height: 8px; /* 矩形高度 */
   border-radius: 2px; /* 圆角 */
+    background: var(--border-color); /* 默认颜色，便于看到元素存在 */
 }
 
-.result-rect.win { background: var(--accent-green); }
-.result-rect.lose { background: var(--accent-red); }
-.result-rect.remake { background: var(--text-muted); }
+.result-rect.win { background: #22c55e !important; }
+.result-rect.lose { background: #ef4444 !important; }
+.result-rect.remake { background: #666 !important; }
 
 /* 历史战绩列表（可滚动） */
 .games-list {

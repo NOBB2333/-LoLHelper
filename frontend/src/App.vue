@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import GamePage from '@/pages/GamePage.vue'
+import { ref, onMounted, provide } from 'vue'
+import MainLayout from '@/layouts/MainLayout.vue'
 import type { GameSessionInfo } from '@/types'
 import { createMockData } from '@/types'
 
@@ -11,46 +11,17 @@ const gameInfo = ref<GameSessionInfo | null>(null)
 const loading = ref(false)
 const errorMessage = ref('')
 
+// 提供状态给子组件
+provide('isConnected', isConnected)
+provide('gamePhase', gamePhase)
+provide('gameInfo', gameInfo)
+provide('loading', loading)
+provide('errorMessage', errorMessage)
+
 // Photino 消息桥
 const sendMessage = (action: string) => {
   const msg = JSON.stringify({ action })
   ;(window as any).external?.sendMessage?.(msg)
-}
-
-// 消息处理
-const handleMessage = (event: any) => {
-  // 处理 Photino postMessage
-  const data = event.data || event
-  if (!data || typeof data !== 'string') return
-  
-  try {
-    const msg = JSON.parse(data)
-    console.log('[App] Received:', msg.type)
-    
-    switch (msg.type) {
-      case 'status':
-        isConnected.value = msg.connected
-        if (msg.connected) errorMessage.value = ''
-        loading.value = false
-        break
-        
-      case 'game_phase':
-        gamePhase.value = msg.phase
-        break
-        
-      case 'game_info':
-        gameInfo.value = msg.data
-        loading.value = false
-        break
-        
-      case 'error':
-        errorMessage.value = msg.message
-        loading.value = false
-        break
-    }
-  } catch (e) {
-    // 忽略解析错误
-  }
 }
 
 // 操作
@@ -77,18 +48,63 @@ const loadMock = () => {
   } else {
     sendMessage('get_mock_data')
     
-    // 超时保护：如果2秒内没有收到数据，降级使用本地 Mock 数据
+    // 超时保护
     setTimeout(() => {
       if (loading.value) {
         console.warn('[App] Mock data timeout, falling back to local data')
         gameInfo.value = createMockData()
         gamePhase.value = 'InProgress'
-        // 注意：isConnected 保持当前状态或者设为 false，因为确实没连上后端
         loading.value = false
-        // 可选：提示用户
-        // errorMessage.value = '连接后端超时，使用本地演示数据'
       }
     }, 2000)
+  }
+}
+
+// 提供操作给子组件
+provide('actions', { connect, refresh, loadMock })
+
+// 消息处理
+const handleMessage = (event: any) => {
+  const data = event.data || event
+  if (!data || typeof data !== 'string') return
+  
+  try {
+    const msg = JSON.parse(data)
+    console.log('[App] Received:', msg.type)
+    
+    // 首先检查是否是 RPC 响应
+    if (msg.type === 'rpc_response') {
+      // RPC 响应由 rpc/index.ts 中的 handleRpcResponse 处理
+      import('@/rpc').then(({ handleRpcResponse }) => {
+        handleRpcResponse(msg)
+      })
+      return
+    }
+    
+    // 原有的消息类型处理
+    switch (msg.type) {
+      case 'status':
+        isConnected.value = msg.connected
+        if (msg.connected) errorMessage.value = ''
+        loading.value = false
+        break
+        
+      case 'game_phase':
+        gamePhase.value = msg.phase
+        break
+        
+      case 'game_info':
+        gameInfo.value = msg.data
+        loading.value = false
+        break
+        
+      case 'error':
+        errorMessage.value = msg.message
+        loading.value = false
+        break
+    }
+  } catch (e) {
+    // 忽略解析错误
   }
 }
 
@@ -102,11 +118,11 @@ onMounted(() => {
     (window as any).external.receiveMessage(handleMessage)
   }
   
-  // 立即加载 Mock 数据，让界面快速显示
+  // 立即加载 Mock 数据
   console.log('[App] Auto loading mock data on startup')
   loadMock()
   
-  // 然后尝试连接 LCU（如果可用）
+  // 然后尝试连接 LCU
   if ((window as any).external?.sendMessage) {
     setTimeout(() => {
       console.log('[App] Attempting LCU connection...')
@@ -117,16 +133,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <GamePage 
-    :is-connected="isConnected"
-    :game-phase="gamePhase"
-    :game-info="gameInfo"
-    :loading="loading"
-    :error-message="errorMessage"
-    @connect="connect"
-    @refresh="refresh"
-    @mock="loadMock"
-  />
+  <MainLayout />
 </template>
 
 <style>

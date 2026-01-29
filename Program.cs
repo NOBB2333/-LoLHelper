@@ -111,11 +111,22 @@ class Program
         _pollingTimer?.Stop();
     }
 
+    private static RpcHandler _rpcHandler = new(_connector);
+
     private static async Task HandleWebMessageAsync(PhotinoWindow? window, string message)
     {
         try
         {
             var msg = JsonSerializer.Deserialize<JsonElement>(message);
+            
+            // 检查是否是 RPC 请求
+            if (RpcHandler.IsRpcRequest(msg))
+            {
+                await _rpcHandler.HandleAsync(window, msg);
+                return;
+            }
+            
+            // 原有的 action 处理逻辑
             string action = msg.TryGetProperty("action", out var actionProp) 
                 ? actionProp.GetString() ?? "" : message;
             

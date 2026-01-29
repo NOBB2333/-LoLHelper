@@ -1,29 +1,52 @@
 <script setup lang="ts">
-import AppHeader from '@/components/AppHeader.vue'
+import { inject, type Ref } from 'vue'
 import MatchDashboard from '@/components/MatchDashboard.vue'
 import type { GameSessionInfo } from '@/types'
 
-defineProps<{
-  isConnected: boolean
-  gamePhase: string
-  gameInfo: GameSessionInfo | null
-  loading: boolean
-  errorMessage?: string
-}>()
-
-defineEmits(['connect', 'refresh', 'mock'])
+// 从 App.vue 注入状态（inject 返回的 Ref 在模板中会自动解包）
+const isConnected = inject<Ref<boolean>>('isConnected')!
+const gamePhase = inject<Ref<string>>('gamePhase')!
+const gameInfo = inject<Ref<GameSessionInfo | null>>('gameInfo')!
+const loading = inject<Ref<boolean>>('loading')!
+const errorMessage = inject<Ref<string>>('errorMessage')!
+const actions = inject<{
+  connect: () => void
+  refresh: () => void
+  loadMock: () => void
+}>('actions')!
 </script>
 
 <template>
-  <div class="container">
-    <AppHeader 
-      :is-connected="isConnected"
-      :game-phase="gamePhase"
-      @connect="$emit('connect')"
-      @refresh="$emit('refresh')"
-      @mock="$emit('mock')"
-    />
+  <div class="game-page">
+    <!-- 页面标题栏 -->
+    <div class="page-header">
+      <div class="header-left">
+        <h1>🎮 对局信息</h1>
+        <span class="status-badge" :class="{ connected: isConnected }">
+          {{ isConnected ? '已连接' : '未连接' }}
+        </span>
+        <span v-if="gamePhase !== 'None'" class="phase-badge">
+          {{ gamePhase }}
+        </span>
+      </div>
+      <div class="header-actions">
+        <button class="btn icon" @click="actions.refresh" title="刷新">
+          🔄
+        </button>
+        <button class="btn icon" @click="actions.loadMock" title="测试数据">
+          🧪
+        </button>
+        <button 
+          v-if="!isConnected" 
+          class="btn primary small" 
+          @click="actions.connect"
+        >
+          连接客户端
+        </button>
+      </div>
+    </div>
 
+    <!-- 主内容 -->
     <main class="main">
       <!-- 错误提示 -->
       <div v-if="errorMessage" class="error-banner">
@@ -47,10 +70,10 @@ defineEmits(['connect', 'refresh', 'mock'])
         <h2>暂无对局数据</h2>
         <p>按 <kbd>Alt</kbd> + <kbd>Space</kbd> 快速显示/隐藏</p>
         <div class="empty-actions">
-          <button class="btn primary" @click="$emit('connect')" v-if="!isConnected">
+          <button class="btn primary" @click="actions.connect" v-if="!isConnected">
             连接客户端
           </button>
-          <button class="btn secondary" @click="$emit('mock')">
+          <button class="btn secondary" @click="actions.loadMock">
             加载测试数据
           </button>
         </div>
@@ -60,13 +83,83 @@ defineEmits(['connect', 'refresh', 'mock'])
 </template>
 
 <style scoped>
-.container {
-  height: 100vh;
+.game-page {
+  height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 12px;
+  padding: 16px;
   gap: 12px;
   overflow: hidden;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-left h1 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.status-badge {
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+}
+
+.status-badge.connected {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--accent-green);
+}
+
+.phase-badge {
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(59, 130, 246, 0.15);
+  color: var(--accent-blue);
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn.icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.btn.icon:hover {
+  background: var(--bg-secondary);
+  border-color: var(--accent-blue);
+}
+
+.btn.small {
+  padding: 6px 12px;
+  font-size: 0.8rem;
 }
 
 .main {
