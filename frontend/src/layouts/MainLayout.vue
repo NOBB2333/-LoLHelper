@@ -15,7 +15,7 @@ const iconComponents: Record<string, any> = {
 }
 
 // 侧边栏折叠状态
-const collapsed = ref(false)
+const collapsed = ref(true)
 
 onMounted(() => {
   const saved = localStorage.getItem('sidebar-collapsed')
