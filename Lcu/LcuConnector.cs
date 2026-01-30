@@ -145,18 +145,29 @@ public class LcuConnector
             if (!sessionResponse.IsSuccessStatusCode) return null;
 
             var sessionJson = await sessionResponse.Content.ReadAsStringAsync();
-            using var sessionDoc = JsonDocument.Parse(sessionJson);
-            var root = sessionDoc.RootElement;
+            var session = JsonSerializer.Deserialize<LcuSessionResponse>(sessionJson);
+            
+            if (session?.GameData == null) return null;
 
             var participants = new List<SummonerInfo>();
             
-            if (root.TryGetProperty("gameData", out var gameData) &&
-                gameData.TryGetProperty("teamOne", out var teamOne) &&
-                gameData.TryGetProperty("teamTwo", out var teamTwo))
+            void AddParticipants(List<LcuParticipant> source, int teamId)
             {
-                await ParseTeamParticipants(teamOne, participants, 100);
-                await ParseTeamParticipants(teamTwo, participants, 200);
+                foreach (var p in source)
+                {
+                    participants.Add(new SummonerInfo
+                    {
+                        Puuid = p.Puuid,
+                        SummonerId = p.SummonerId,
+                        ChampionId = p.ChampionId,
+                        SummonerName = p.SummonerName,
+                        TeamId = teamId
+                    });
+                }
             }
+
+            AddParticipants(session.GameData.TeamOne, 100);
+            AddParticipants(session.GameData.TeamTwo, 200);
 
             return new GameSessionInfo
             {
@@ -169,28 +180,6 @@ public class LcuConnector
         {
             Console.WriteLine($"[LCU] GetGameInfo error: {ex.Message}");
             return null;
-        }
-    }
-
-    private async Task ParseTeamParticipants(JsonElement team, List<SummonerInfo> list, int teamId)
-    {
-        foreach (var member in team.EnumerateArray())
-        {
-            var puuid = member.TryGetProperty("puuid", out var p) ? p.GetString() ?? "" : "";
-            var summonerId = member.TryGetProperty("summonerId", out var s) ? s.GetInt64() : 0;
-            var championId = member.TryGetProperty("championId", out var c) ? c.GetInt32() : 0;
-            var summonerName = member.TryGetProperty("summonerName", out var n) ? n.GetString() ?? "" : "";
-
-            var info = new SummonerInfo
-            {
-                Puuid = puuid,
-                SummonerId = summonerId,
-                ChampionId = championId,
-                SummonerName = summonerName,
-                TeamId = teamId
-            };
-
-            list.Add(info);
         }
     }
 

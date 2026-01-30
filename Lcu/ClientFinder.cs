@@ -52,9 +52,20 @@ public static class ClientFinder
     /// </summary>
     public static int GetLolClientPid()
     {
+        // 1. Process.GetProcessesByName (Internal, Faster)
         try
         {
-            // 方法1：使用 tasklist
+            var processes = Process.GetProcessesByName("LeagueClientUx");
+            if (processes.Length > 0)
+            {
+                return processes[0].Id;
+            }
+        }
+        catch { }
+        
+        // 2. tasklist (External, Slower fallback)
+        try
+        {
             var output = RunCommand("tasklist", "/FI \"imagename eq LeagueClientUx.exe\" /NH");
             if (output.Contains("LeagueClientUx.exe"))
             {
@@ -63,17 +74,6 @@ public static class ClientFinder
                 {
                     return pid;
                 }
-            }
-        }
-        catch { }
-        
-        try
-        {
-            // 方法2：使用 Process.GetProcessesByName
-            var processes = Process.GetProcessesByName("LeagueClientUx");
-            if (processes.Length > 0)
-            {
-                return processes[0].Id;
             }
         }
         catch { }

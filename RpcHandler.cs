@@ -120,11 +120,9 @@ public class RpcHandler
     private async Task<object?> GetReadyCheckStatus()
     {
         var status = await _connector.AutoMatch.GetReadyCheckStatusAsync();
-        // 返回原始 JSON 字符串，让前端解析
         if (status != null)
         {
-            using var doc = System.Text.Json.JsonDocument.Parse(status);
-            return doc.RootElement.Clone();
+            return JsonSerializer.Deserialize<object>(status);
         }
         return null;
     }
@@ -132,11 +130,9 @@ public class RpcHandler
     private async Task<object?> GetChampSelectSession()
     {
         var session = await _connector.AutoMatch.GetChampSelectSessionAsync();
-        // 返回原始 JSON 字符串，让前端解析
         if (session != null)
         {
-            using var doc = System.Text.Json.JsonDocument.Parse(session);
-            return doc.RootElement.Clone();
+            return JsonSerializer.Deserialize<object>(session);
         }
         return null;
     }

@@ -142,3 +142,36 @@ public record ChampionInfo
     [JsonPropertyName("alias")]
     public string Alias { get; init; } = "";
 }
+
+/// <summary>
+/// LCU Session 响应数据结构
+/// </summary>
+public record LcuSessionResponse
+{
+    [JsonPropertyName("gameData")]
+    public LcuGameData GameData { get; init; } = new();
+}
+
+public record LcuGameData
+{
+    [JsonPropertyName("teamOne")]
+    public List<LcuParticipant> TeamOne { get; init; } = [];
+    
+    [JsonPropertyName("teamTwo")]
+    public List<LcuParticipant> TeamTwo { get; init; } = [];
+}
+
+public record LcuParticipant
+{
+    [JsonPropertyName("puuid")]
+    public string Puuid { get; init; } = "";
+    
+    [JsonPropertyName("summonerId")]
+    public long SummonerId { get; init; }
+    
+    [JsonPropertyName("championId")]
+    public int ChampionId { get; init; }
+    
+    [JsonPropertyName("summonerName")]
+    public string SummonerName { get; init; } = "";
+}
